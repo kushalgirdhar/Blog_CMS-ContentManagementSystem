@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}New post • My Blog{% endblock %}
+
+{% block content %}
+  <section class="composer card pop">
+    <h2>New post</h2>
+    <form class="post-form" method="POST" action="{{ url_for('main.create_post') }}" enctype="multipart/form-data">
+      <div class="row">
+        <label>Title</label>
+        <input name="title" required />
+      </div>
+      <div class="row two">
+        <div>
+          <label>Author</label>
+          <input name="author" required />
+        </div>
+        <div>
+          <label>Publish date</label>
+          <input name="published_at" type="date" />
+        </div>
+      </div>
+      <div class="row">
+        <label>Tag</label>
+        <input name="tag" placeholder="e.g. Tutorial, News, Tips" />
+      </div>
+      <div class="row">
+        <label>Content (Markdown)</label>
+        <textarea id="content" name="content" rows="8" placeholder="Write your post..."></textarea>
+        <div class="preview" id="preview"></div>
+      </div>
+      <div class="row two">
+        <div>
+          <label>Image</label>
+          <input type="file" name="image" accept=".png,.jpg,.jpeg,.gif,.webp" />
+        </div>
+        <div>
+          <label>Video</label>
+          <input type="file" name="video" accept=".mp4,.webm,.ogg" />
+        </div>
+      </div>
+      <div class="row">
+        <label>Code snippet (optional)</label>
+        <textarea name="code_snippets" rows="4" placeholder="```
+# code here
+```"></textarea>
+      </div>
+      <button class="btn" type="submit">Publish</button>
+    </form>
+  </section>
+
+  <section class="posts">
+    <h2 class="section-title">Recent posts</h2>
+    <div class="grid">
+      {% for p in posts %}
+      <article class="card post" id="post-{{ p.id }}" data-post-id="{{ p.id }}">
+        <header class="post-head">
+          <h3>{{ p.title }}</h3>
+          <span class="pill">{{ p.tag or 'General' }}</span>
+        </header>
+        <p class="meta">By {{ p.author }} • {{ p.published_at.strftime('%d %b %Y') }}</p>
+
+        {% if p.image_path %}
+          <img class="media" src="{{ url_for('static', filename=p.image_path) }}" alt="post image" />
+        {% endif %}
+        {% if p.video_path %}
+          <video class="media" controls src="{{ url_for('static', filename=p.video_path) }}"></video>
+        {% endif %}
+
+        <div class="content">{{ p.content }}</div>
+        {% if p.code_snippets %}
+        <pre class="code"><code>{{ p.code_snippets }}</code></pre>
+        {% endif %}
+
+        <details class="comments">
+          <summary>Comments ({{ p.comments | length }})</summary>
+          <ul class="comment-list">
+            {% for c in p.comments %}
+              <li><span class="c-author">{{ c.author }}</span>
+                <span class="c-time">• {{ c.created_at.strftime('%d %b %Y %H:%M') }}</span>
+                <div class="c-body">{{ c.body }}</div>
+              </li>
+            {% endfor %}
+          </ul>
+          <form class="comment-form" method="POST" action="{{ url_for('main.add_comment', post_id=p.id) }}">
+            <input name="comment_author" placeholder="Name" />
+            <input name="comment_body" placeholder="Add a comment..." required />
+            <button class="btn small" type="submit">Comment</button>
+          </form>
+        </details>
+
+        <div class="post-actions">
+          <form method="POST" action="{{ url_for('main.delete_post', post_id=p.id) }}" onsubmit="return confirm('Delete this post?');">
+            <button class="btn danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </article>
+      {% else %}
+        <p class="muted">No posts yet. Be the first to publish!</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %} {% block title %}Home • My Blog{% endblock %} {% block
+content %}
+<section class="posts">
+  <h2 class="section-title">Recent posts</h2>
+  <div class="grid">
+    {% for p in posts %}
+    <article
+      class="card post gradient"
+      id="post-{{ p.id }}"
+      data-post-id="{{ p.id }}"
+    >
+      <header class="post-head">
+        <h3>{{ p.title }}</h3>
+        <span class="pill">{{ p.tag or 'General' }}</span>
+      </header>
+      <p class="meta">
+        By {{ p.author }} • {{ p.published_at.strftime('%d %b %Y') }}
+      </p>
+
+      {% if p.image_path %}
+      <img
+        class="media"
+        src="{{ url_for('static', filename=p.image_path) }}"
+        alt="post image"
+      />
+      {% endif %} {% if p.video_path %}
+      <video
+        class="media"
+        controls
+        src="{{ url_for('static', filename=p.video_path) }}"
+      ></video>
+      {% endif %}
+
+      <div class="content">{{ p.content }}</div>
+
+      {% if p.code_snippets %}
+      <pre class="code"><code>{{ p.code_snippets }}</code></pre>
+      {% endif %}
+
+      <details class="comments">
+        <summary>Comments ({{ p.comments | length }})</summary>
+        <ul class="comment-list">
+          {% for c in p.comments %}
+          <li>
+            <span class="c-author">{{ c.author }}</span>
+            <span class="c-time"
+              >• {{ c.created_at.strftime('%d %b %Y %H:%M') }}</span
+            >
+            <div class="c-body">{{ c.body }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+
+      <!-- Keep delete available if you want admin cleanup on Home -->
+      <div class="post-actions">
+        <form
+          method="POST"
+          action="{{ url_for('main.delete_post', post_id=p.id) }}"
+          onsubmit="return confirm('Delete this post?');"
+        >
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <p class="muted">No posts yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- About section -->
+<section class="section reveal gradient" id="about" style="margin-top: 16px">
+  <h2>About this blog</h2>
+  <p>
+    This space shares practical projects, code snippets, and notes while
+    learning full‑stack development, data science, and AI. Posts focus on
+    Python, React, databases, and real‑world experiments, keeping explanations
+    clear and hands‑on. The goal is to grow skills in public and build helpful
+    references for future work.
+  </p>
+  <div class="socials">
+    <a href="mailto:hello@example.com" aria-label="Email">✉️ Email</a>
+    <a href="https://github.com/yourname" target="_blank" rel="noopener"
+      >🧑‍💻 GitHub</a
+    >
+    <a
+      href="https://www.linkedin.com/in/yourname"
+      target="_blank"
+      rel="noopener"
+      >🔗 LinkedIn</a
+    >
+    <a href="https://x.com/yourname" target="_blank" rel="noopener">✦ X</a>
+  </div>
+</section>
+
+<!-- Contact section -->
+<section class="section reveal gradient" id="contact" style="margin-top: 16px">
+  <h2>Contact</h2>
+  <p class="reveal-delay">
+    For collaboration or feedback, reach out using the links below or send an
+    email.
+  </p>
+  <div class="socials">
+    <a href="mailto:hello@example.com">✉️ Email</a>
+    <a href="https://github.com/yourname" target="_blank" rel="noopener"
+      >🧑‍💻 GitHub</a
+    >
+    <a
+      href="https://www.linkedin.com/in/yourname"
+      target="_blank"
+      rel="noopener"
+      >🔗 LinkedIn</a
+    >
+    <a href="https://x.com/yourname" target="_blank" rel="noopener">✦ X</a>
+  </div>
+</section>
+<footer class="site-footer full-bleed" role="contentinfo">
+  <p>© 2025 Kushal Girdhar | All Rights Reserved.</p>
+  <p>
+    <a href="mailto:email-kushalgirdhar31@gmail.com">email-kushalgirdhar31@gmail.com</a> ·
+    <span>Phone: 9667311000</span> <br><br>
+    <span><b>Developed by Kushal Girdhar</b></span>
+  </p>
+</footer>
+
+
+{% endblock %}
